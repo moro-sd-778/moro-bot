@@ -23,31 +23,36 @@ def health():
     return "OK", 200
 
 def get_real_numbers():
-    targets = [
-        "https://receive-smss.com/",
-        "https://www.receive-sms-free.cc/",
-        "https://receive-sms-free.cc/",
-        "https://receive-sms.com/",
-        "https://smsreceivefree.com/",
-        "https://receive-sms-online.info/",
+    apis = [
+        "https://receive-smss.com/api/numbers",
+        "https://api.allorigins.win/raw?url=https://receive-smss.com/",
+        "https://sms24.me/api/numbers",
+        "https://api.allorigins.win/raw?url=https://www.receive-sms-free.cc/",
     ]
-    all_numbers = []
-    for target in targets:
+    for api in apis:
         try:
-            proxy = f"https://api.allorigins.win/raw?url={target}"
-            r = requests.get(proxy, timeout=20, headers=HEADERS)
-            found = re.findall(r"\+1\s?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}", r.text)
+            r = requests.get(api, timeout=15, headers=HEADERS)
+            text = r.text
+            try:
+                data = r.json()
+                nums = re.findall(r"\+1\d{10}", str(data))
+                if nums:
+                    return list(dict.fromkeys(nums))[:10]
+            except:
+                pass
+            found = re.findall(r"\+1\s?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}", text)
+            nums = []
             for n in found:
                 clean = re.sub(r"\D", "", n)
                 if len(clean) == 11 and clean.startswith("1"):
                     full = "+" + clean
-                    if full not in all_numbers:
-                        all_numbers.append(full)
-            if len(all_numbers) >= 10:
-                break
+                    if full not in nums:
+                        nums.append(full)
+            if nums:
+                return nums[:10]
         except:
             continue
-    return all_numbers[:10]
+    return []
 
 def get_sms(number):
     clean = re.sub(r"\D", "", number)
