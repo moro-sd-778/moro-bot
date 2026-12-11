@@ -23,24 +23,19 @@ def health():
     return "OK", 200
 
 def get_real_numbers():
-    urls = [
+    targets = [
         "https://receive-smss.com/",
-        "https://receive-smss.com/free-usa-phone-number/",
         "https://www.receive-sms-free.cc/",
         "https://receive-sms-free.cc/",
         "https://receive-sms.com/",
         "https://smsreceivefree.com/",
         "https://receive-sms-online.info/",
-        "https://www.freephonenum.com/",
-        "https://receive-sms.cc/",
-        "https://getfreesmsnumber.com/",
-        "https://sms24.me/",
-        "https://receive-sms-online.com/",
     ]
     all_numbers = []
-    for url in urls:
+    for target in targets:
         try:
-            r = requests.get(url, timeout=12, headers=HEADERS)
+            proxy = f"https://api.allorigins.win/raw?url={target}"
+            r = requests.get(proxy, timeout=20, headers=HEADERS)
             found = re.findall(r"\+1\s?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}", r.text)
             for n in found:
                 clean = re.sub(r"\D", "", n)
@@ -48,7 +43,6 @@ def get_real_numbers():
                     full = "+" + clean
                     if full not in all_numbers:
                         all_numbers.append(full)
-            # لو لقينا 5 أرقام كفاية، نقيف
             if len(all_numbers) >= 10:
                 break
         except:
@@ -60,13 +54,12 @@ def get_sms(number):
     tries = [
         f"https://receive-smss.com/sms/{clean}/",
         f"https://receive-sms-free.cc/Free-USA-Phone-Number/{clean}/",
-        f"https://receive-sms.com/sms/{clean}/",
     ]
     for url in tries:
         try:
-            r = requests.get(url, timeout=15, headers=HEADERS)
+            proxy = f"https://api.allorigins.win/raw?url={url}"
+            r = requests.get(proxy, timeout=20, headers=HEADERS)
             codes = re.findall(r"\b\d{4,6}\b", r.text)
-            # فلترة الأرقام الما منطقية
             codes = [c for c in codes if c not in ["2024", "2025", "2026"]]
             if codes:
                 return codes[:5]
@@ -90,7 +83,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     data = query.data
 
     if data.startswith("country_"):
-        await query.edit_message_text("⏳ جاري جلب الأرقام من 12 موقع...")
+        await query.edit_message_text("⏳ جاري جلب الأرقام...")
         numbers = get_real_numbers()
         if not numbers:
             keyboard = [[InlineKeyboardButton("🔙 Back", callback_data="back")]]
